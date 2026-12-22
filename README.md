@@ -21,11 +21,8 @@ Spot is a two-year-old black lab who is sure the red dot is alive. Your mouse is
 
 Want it to look real? **[Spot-light HD](https://github.com/Gitguy268/spot-light-hd)** is the realistic version, with fur, a furnished room, sound and more modes.
 
-<!-- live-links -->
 **Live:** [gitguy268.github.io/spot-light](https://gitguy268.github.io/spot-light/) · [spot-light-pi.vercel.app](https://spot-light-pi.vercel.app)
-<!-- /live-links -->
 
-<!-- run-steps:start -->
 ## Run it locally, step by step
 
 1. **Get the code:**
@@ -36,7 +33,6 @@ Want it to look real? **[Spot-light HD](https://github.com/Gitguy268/spot-light-
    ```
 
 2. **Open `index.html`** by double-clicking it. There is nothing to install or build.
-<!-- run-steps:end -->
 
 ## Playing
 

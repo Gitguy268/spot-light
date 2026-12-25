@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Your best result per mode is kept in the browser. Spot's World reads it for its trophies.
+
 ## 1.1.0 (2026-11-15)
 
 - Favicon, touch icon, page description and share image.

@@ -41,6 +41,16 @@ for (const view of ['2d', '3d']) for (const bit of ['0', '1']) for (const mode o
   await page.click('#pause [data-act="title"]');
   runs++;
 }
+// best scores are kept: a broken save is replaced, a better one stays
+for (const [before, ok] of [['{broken', (v) => v >= 1], ['{"endless":999,"lure":50}', (v, all) => v === 999 && all.lure === 50]]) {
+  await page.evaluate((v) => localStorage.setItem('spot-light:v1', v), before);
+  await page.click('[data-mode="endless"]');
+  await page.waitForFunction(() => /Best [1-9]/.test(document.querySelector('#hudSub').textContent));
+  await page.keyboard.press('Escape');
+  await page.click('#pause [data-act="title"]');
+  const all = await page.evaluate(() => JSON.parse(localStorage.getItem('spot-light:v1')));
+  if (!ok(all.endless, all)) problems.push(`best score after ${before}: ${JSON.stringify(all)}`);
+}
 await browser.close();
 if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
 console.log(`ok: ${runs} runs (2 views x 2 styles x 3 modes), no console errors, self-checks pass`);

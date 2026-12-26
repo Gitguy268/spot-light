@@ -598,6 +598,19 @@ const MODES = {
 const ITEM_PTS = { cup: 30, sock: 10, ball: 20 };
 const ITEM_NAME = { cup: 'cup', sock: 'sock', ball: 'ball' };
 const G = { mode: null, running: false, paused: false, t: 0, lives: 3, catches: 0, streak: 0, best: 0, score: 0, knocked: {} };
+// Best result per mode, kept for the next visit (and for Spot's World, which reads them).
+// dodge: lives left after 60 s, endless: longest dodge in seconds, lure: points.
+const SAVE = 'spot-light:v1';
+function saveBest() {
+  const v = { dodge: G.t >= MODES.dodge.time ? G.lives : 0, endless: Math.floor(G.best), lure: G.score }[G.mode];
+  if (!v) return;
+  let best = {};
+  try { best = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch { /* broken save or no storage: start over */ }
+  try {
+    if (!(best[G.mode] >= v)) localStorage.setItem(SAVE, JSON.stringify({ ...best, [G.mode]: v }));
+  } catch { /* storage blocked or full: play on without saving */ }
+}
+addEventListener('pagehide', saveBest);
 let spot = newSpot(), items = [], view = '2d', bit = false, pointer = null;
 const laser = { x: 1.5, z: 0 };
 
@@ -665,7 +678,7 @@ function update(dt) {
   if (G.mode === 'endless') { G.streak += dt; G.best = Math.max(G.best, G.streak); }
   if (ev === 'catch') {
     if (G.mode === 'dodge') { G.lives--; toast(G.lives ? 'Spot got it!' : 'Got it again!'); }
-    if (G.mode === 'endless') { G.catches++; G.streak = 0; toast('Spot got it!'); }
+    if (G.mode === 'endless') { saveBest(); G.catches++; G.streak = 0; toast('Spot got it!'); }
     if (G.mode === 'lure') toast('Caught it. Keep him moving');
   }
   if (G.mode === 'dodge' && G.lives <= 0) return end('lost');
@@ -683,6 +696,7 @@ function start(mode) {
   document.activeElement && document.activeElement.blur();
 }
 function toTitle() {
+  saveBest();
   Object.assign(G, { mode: null, running: false, paused: false }); items = [];
   show('#pause', false); show('#over', false); show('#title', true);
   $('#hud').hidden = true; document.body.classList.remove('playing');
@@ -699,6 +713,7 @@ function pause(on) {
   }
 }
 function end(why) {
+  saveBest();
   G.running = false; document.body.classList.remove('playing');
   let title, text;
   if (G.mode === 'dodge' && why === 'time') {
